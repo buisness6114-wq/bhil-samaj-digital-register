@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174c3c">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Bhil Samaj Digital Register</title>
+<style>
+:root{--green:#174c3c;--green2:#236b52;--bg:#f3f6f4;--card:#fff;--ink:#17231e;--muted:#68766f;--line:#dce5df;--gold:#d6a84f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Gujarati",sans-serif}
+header{background:linear-gradient(135deg,var(--green),#287455);color:#fff;padding:22px 17px 18px}
+header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d8e9df;font-size:13px}
+.wrap{max-width:900px;margin:auto;padding:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
+.stat,.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat small{color:var(--muted)}.stat strong{display:block;font-size:24px;color:var(--green);margin-top:4px}
+nav{display:flex;gap:7px;overflow:auto;padding:3px 0 12px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;color:var(--green);padding:10px 12px;border-radius:22px;font-weight:650}
+nav button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{margin-bottom:13px}.panel h2{font-size:18px;margin:0 0 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;background:#fff;font:inherit;color:var(--ink);margin:4px 0 10px}
+textarea{min-height:85px;resize:vertical}
+label{font-size:13px;color:var(--muted);display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{border:0;background:var(--green);color:#fff;padding:11px 14px;border-radius:9px;font-weight:650;font:inherit}
+.btn.alt{background:#e7f0eb;color:var(--green)}.btn.danger{background:#a33c32}
+.item{border:1px solid var(--line);border-radius:11px;padding:11px;margin:8px 0;background:#fff}
+.item strong{display:block}.item small{color:var(--muted);display:block;margin-top:3px}
+.item .row{margin-top:8px}.item button{font-size:13px;padding:7px 10px}
+.empty{color:var(--muted);padding:16px;text-align:center}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}.grid2{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>ભીલ સમાજ ડિજિટલ રજિસ્ટર</h1><p>Bhil Samaj Digital Register · અનેક ગામો માટે એક વ્યવસ્થા</p></header>
+<div class="wrap">
+<div class="stats">
+ <div class="stat"><small>કુલ વ્યક્તિઓ</small><strong id="countPeople">0</strong></div>
+ <div class="stat"><small>ગામો</small><strong id="countVillages">0</strong></div>
+ <div class="stat"><small>કમિટી સભ્યો</small><strong id="countCommittee">0</strong></div>
+ <div class="stat"><small>હાલનું બેલેન્સ</small><strong id="balance">₹0</strong></div>
+</div>
+<nav id="tabs">
+ <button class="active" data-tab="people">વ્યક્તિ</button><button data-tab="villages">ગામો</button><button data-tab="committee">કમિટી</button><button data-tab="fund">પૈસા / ફંડ</button><button data-tab="cremation">સ્મશાન</button><button data-tab="sms">SMS</button><button data-tab="backup">બેકઅપ</button>
+</nav>
+
+<section id="people" class="tab">
+<div class="panel"><h2>નવો વ્યક્તિ ઉમેરો / વિગતો સુધારો</h2>
+<input type="hidden" id="personId">
+<div class="grid2"><div><label>પૂરું નામ *</label><input id="pName" placeholder="વ્યક્તિનું નામ"></div><div><label>ગામ *</label><input id="pVillage" placeholder="ગામનું નામ"></div>
+<div><label>મોબાઇલ નંબર</label><input id="pPhone" inputmode="tel" placeholder="મોબાઇલ નંબર"></div><div><label>પરિવાર / અટક</label><input id="pFamily" placeholder="પરિવારનું નામ / અટક"></div>
+<div><label>ઉંમર</label><input id="pAge" type="number" placeholder="ઉંમર"></div><div><label>સભ્ય નંબર</label><input id="pNo" placeholder="સભ્ય નંબર"></div></div>
+<label>સરનામું / નોંધ</label><textarea id="pNote" placeholder="વધારાની માહિતી"></textarea>
+<div class="row"><button class="btn" onclick="savePerson()">સાચવો</button><button class="btn alt" onclick="resetPerson()">ફોર્મ સાફ કરો</button></div>
+</div>
+<div class="panel"><h2>વ્યક્તિઓની યાદી</h2><input id="personSearch" placeholder="નામ, ગામ કે મોબાઇલથી શોધો" oninput="renderPeople()"><div id="peopleList"></div></div>
+</section>
+
+<section id="villages" class="tab hidden"><div class="panel"><h2>ગામ ઉમેરો</h2><div class="row"><input id="vName" placeholder="ગામનું નામ" style="flex:1"><button class="btn" onclick="addVillage()">ઉમેરો</button></div><div id="villageList"></div></div></section>
+
+<section id="committee" class="tab hidden">
+<div class="panel"><h2>કમિટી સભ્ય ઉમેરો</h2><input type="hidden" id="cId">
+<div class="grid2"><div><label>નામ</label><input id="cName" placeholder="નામ"></div><div><label>હોદ્દો</label><input id="cRole" placeholder="પ્રમુખ / મંત્રી / સભ્ય"></div><div><label>ગામ</label><input id="cVillage" placeholder="ગામ"></div><div><label>મોબાઇલ</label><input id="cPhone" inputmode="tel" placeholder="મોબાઇલ નંબર"></div></div>
+<div class="row"><button class="btn" onclick="saveCommittee()">સાચવો</button><button class="btn alt" onclick="resetCommittee()">સાફ કરો</button></div></div>
+<div class="panel"><h2>કમિટીની યાદી</h2><div id="committeeList"></div></div>
+</section>
+
+<section id="fund" class="tab hidden">
+<div class="panel"><h2>આવક / ખર્ચ નોંધો</h2>
+<div class="grid2"><div><label>પ્રકાર</label><select id="fType"><option value="in">આવક</option><option value="out">ખર્ચ</option></select></div><div><label>રકમ (₹)</label><input id="fAmount" type="number" min="1" placeholder="રકમ"></div></div>
+<label>વિગત</label><input id="fDesc" placeholder="દાન, ફાળો, કાર્યક્રમ ખર્ચ વગેરે">
+<label>તારીખ</label><input id="fDate" type="date">
+<button class="btn" onclick="addFund()">હિસાબ સાચવો</button></div>
+<div class="panel"><h2>હિસાબની યાદી</h2><div id="fundList"></div></div>
+</section>
+
+<section id="cremation" class="tab hidden"><div class="panel"><h2>સ્મશાન રજિસ્ટર</h2><input type="hidden" id="sId">
+<div class="grid2"><div><label>સ્મશાન / સ્થળનું નામ</label><input id="sName" placeholder="સ્મશાનનું નામ"></div><div><label>ગામ</label><input id="sVillage" placeholder="ગામ"></div></div>
+<label>સ્થિતિ / નોંધ</label><textarea id="sNote" placeholder="જમીન, વ્યવસ્થા, જવાબદાર વ્યક્તિ વગેરે"></textarea>
+<div class="row"><button class="btn" onclick="saveCremation()">સાચવો</button><button class="btn alt" onclick="resetCremation()">સાફ કરો</button></div><div id="cremationList"></div></div></section>
+
+<section id="sms" class="tab hidden"><div class="panel"><h2>SMS મોકલો</h2>
+<label>કોને મોકલવો?</label><select id="smsTarget"><option value="all">બધા નોંધાયેલા વ્યક્તિઓ</option><option value="committee">ફક્ત કમિટી</option></select>
+<label>મેસેજ</label><textarea id="smsText" placeholder="તમારો સંદેશ અહીં લખો"></textarea>
+<button class="btn" onclick="sendSms()">SMS એપમાં ખોલો</button>
+<p class="hint">નોંધ: આ બટન ફોનની SMS એપ ખોલે છે. મોકલતા પહેલાં મેસેજ તપાસો અને Send દબાવો. ઘણા નંબર પર એકસાથે મોકલવાની સુવિધા ફોન/ઓપરેટર પ્રમાણે મર્યાદિત હોઈ શકે છે. મોટા પ્રમાણમાં SMS માટે મંજૂર SMS ગેટવે અને ખર્ચ જરૂરી થઈ શકે છે.</p>
+</div></section>
+
+<section id="backup" class="tab hidden"><div class="panel"><h2>ડેટા બેકઅપ અને રિસ્ટોર</h2>
+<p class="hint">હાલનો ડેટા આ મોબાઇલના બ્રાઉઝરમાં જ સાચવાય છે. ફોન બદલતા પહેલાં બેકઅપ ડાઉનલોડ કરો.</p>
+<div class="row"><button class="btn" onclick="exportBackup()">બેકઅપ ડાઉનલોડ કરો</button><button class="btn alt" onclick="document.getElementById('restoreFile').click()">બેકઅપ પાછો લાવો</button><input id="restoreFile" type="file" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)"></div>
+<button class="btn alt" onclick="exportPeopleCsv()">વ્યક્તિ યાદી Excel માટે CSV</button>
+<p class="hint">મહત્વપૂર્ણ: આ પ્રારંભિક સ્થાનિક આવૃત્તિ છે. અનેક ફોનમાં એક જ ડેટા જોવો/ફેરફાર કરવો અને અલગ હોદ્દેદારોના લોગિન માટે ક્લાઉડ ડેટાબેઝ તથા વપરાશકર્તા પરવાનગી ઉમેરવાની રહેશે.</p>
+</div></section>
+<footer>Bhil Samaj Digital Register · Android પર ઇન્સ્ટોલ કરી શકાય તેવી વેબ એપ</footer>
+</div>
+<script>
+const KEY='bhilSamajRegister_v1';
+let db={people:[],villages:[],committee:[],fund:[],cremation:[]};
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved)db={...db,...saved}}catch(e){}
+const $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function persist(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN')}
+function renderStats(){$('countPeople').textContent=db.people.length;$('countVillages').textContent=db.villages.length;$('countCommittee').textContent=db.committee.length;let b=db.fund.reduce((a,x)=>a+(x.type==='in'?Number(x.amount):-Number(x.amount)),0);$('balance').textContent=money(b)}
+function renderPeople(){let q=$('personSearch').value.toLowerCase();let a=db.people.filter(p=>(p.name+' '+p.village+' '+p.phone+' '+p.family).toLowerCase().includes(q));$('peopleList').innerHTML=a.length?a.map(p=>`<div class="item"><strong>${esc(p.name)}</strong><small>${esc(p.village)} · ${esc(p.family)} · ${esc(p.phone)}</small><small>સભ્ય નં.: ${esc(p.no||'-')} · ઉંમર: ${esc(p.age||'-')}</small><div class="row"><button class="btn alt" onclick="editPerson('${p.id}')">સુધારો</button><button class="btn alt" onclick="oneSms('${esc(p.phone)}')">SMS</button><button class="btn danger" onclick="delItem('people','${p.id}')">કાઢો</button></div></div>`).join(''):'<div class="empty">હજુ કોઈ વ્યક્તિ ઉમેરેલ નથી.</div>'}
+function savePerson(){let name=$('pName').value.trim(),village=$('pVillage').value.trim();if(!name||!village){alert('નામ અને ગામ જરૂરી છે.');return}let id=$('personId').value;let p={id:id||uid(),name,village,phone:$('pPhone').value.trim(),family:$('pFamily').value.trim(),age:$('pAge').value,no:$('pNo').value.trim(),note:$('pNote').value.trim()};if(id)db.people=db.people.map(x=>x.id===id?p:x);else db.people.push(p);resetPerson();persist()}
+function editPerson(id){let p=db.people.find(x=>x.id===id);if(!p)return;$('personId').value=p.id;$('pName').value=p.name;$('pVillage').value=p.village;$('pPhone').value=p.phone;$('pFamily').value=p.family;$('pAge').value=p.age;$('pNo').value=p.no;$('pNote').value=p.note;window.scrollTo({top:0,behavior:'smooth'})}
+function resetPerson(){['personId','pName','pVillage','pPhone','pFamily','pAge','pNo','pNote'].forEach(x=>$(x).value='')}
+function addVillage(){let v=$('vName').value.trim();if(!v)return;if(!db.villages.includes(v))db.villages.push(v);$('vName').value='';persist()}
+function renderVillages(){$('villageList').innerHTML=db.villages.length?db.villages.map(v=>`<div class="item"><strong>${esc(v)}</strong><button class="btn danger" onclick="removeVillage('${esc(v)}')">કાઢો</button></div>`).join(''):'<div class="empty">ગામ ઉમેરો.</div>'}
+function removeVillage(v){if(confirm('આ ગામની નોંધ કાઢવી છે?')){db.villages=db.villages.filter(x=>x!==v);persist()}}
+function saveCommittee(){let name=$('cName').value.trim(),role=$('cRole').value.trim();if(!name||!role){alert('નામ અને હોદ્દો લખો.');return}let id=$('cId').value,p={id:id||uid(),name,role,village:$('cVillage').value.trim(),phone:$('cPhone').value.trim()};if(id)db.committee=db.committee.map(x=>x.id===id?p:x);else db.committee.push(p);resetCommittee();persist()}
+function editCommittee(id){let p=db.committee.find(x=>x.id===id);$('cId').value=p.id;$('cName').value=p.name;$('cRole').value=p.role;$('cVillage').value=p.village;$('cPhone').value=p.phone;window.scrollTo({top:0,behavior:'smooth'})}
+function resetCommittee(){['cId','cName','cRole','cVillage','cPhone'].forEach(x=>$(x).value='')}
+function renderCommittee(){$('committeeList').innerHTML=db.committee.length?db.committee.map(p=>`<div class="item"><strong>${esc(p.name)} — ${esc(p.role)}</strong><small>${esc(p.village)} · ${esc(p.phone)}</small><div class="row"><button class="btn alt" onclick="editCommittee('${p.id}')">સુધારો</button><button class="btn danger" onclick="delItem('committee','${p.id}')">કાઢો</button></div></div>`).join(''):'<div class="empty">કમિટીની યાદી ખાલી છે.</div>'}
+function addFund(){let amount=Number($('fAmount').value),desc=$('fDesc').value.trim();if(!(amount>0)||!desc){alert('રકમ અને વિગત લખો.');return}db.fund.unshift({id:uid(),type:$('fType').value,amount,desc,date:$('fDate').value||new Date().toISOString().slice(0,10)});$('fAmount').value='';$('fDesc').value='';persist()}
+function renderFund(){$('fundList').innerHTML=db.fund.length?db.fund.map(f=>`<div class="item"><strong>${f.type==='in'?'આવક':'ખર્ચ'}: ${money(f.amount)}</strong><small>${esc(f.desc)} · ${esc(f.date)}</small><button class="btn danger" onclick="delItem('fund','${f.id}')">કાઢો</button></div>`).join(''):'<div class="empty">હજુ હિસાબ ઉમેરાયો નથી.</div>'}
+function saveCremation(){let name=$('sName').value.trim();if(!name){alert('સ્મશાનનું નામ લખો.');return}let id=$('sId').value,p={id:id||uid(),name,village:$('sVillage').value.trim(),note:$('sNote').value.trim()};if(id)db.cremation=db.cremation.map(x=>x.id===id?p:x);else db.cremation.push(p);resetCremation();persist()}
+function editCremation(id){let p=db.cremation.find(x=>x.id===id);$('sId').value=p.id;$('sName').value=p.name;$('sVillage').value=p.village;$('sNote').value=p.note}
+function resetCremation(){['sId','sName','sVillage','sNote'].forEach(x=>$(x).value='')}
+function renderCremation(){$('cremationList').innerHTML=db.cremation.length?db.cremation.map(p=>`<div class="item"><strong>${esc(p.name)} — ${esc(p.village)}</strong><small>${esc(p.note)}</small><div class="row"><button class="btn alt" onclick="editCremation('${p.id}')">સુધારો</button><button class="btn danger" onclick="delItem('cremation','${p.id}')">કાઢો</button></div></div>`).join(''):'<div class="empty">સ્મશાનની વિગતો ઉમેરો.</div>'}
+function delItem(group,id){if(confirm('આ નોંધ કાઢી નાખવી છે?')){db[group]=db[group].filter(x=>x.id!==id);persist()}}
+function sendSms(){let arr=$('smsTarget').value==='committee'?db.committee:db.people;let nums=[...new Set(arr.map(x=>(x.phone||'').replace(/\D/g,'')).filter(x=>x.length>=10))];if(!nums.length){alert('મોબાઇલ નંબર ઉપલબ્ધ નથી.');return}let msg=$('smsText').value.trim();if(!msg){alert('મેસેજ લખો.');return}if(nums.length>10&&!confirm(nums.length+' નંબર છે. ફોનની SMS એપ/ઓપરેટર આટલા નંબર સ્વીકારશે તેની ખાતરી નથી. આગળ વધવું છે?'))return;location.href='sms:'+nums.join(',')+'?body='+encodeURIComponent(msg)}
+function oneSms(phone){if(!phone){alert('મોબાઇલ નંબર નથી.');return}location.href='sms:'+phone}
+function exportBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});download(blob,'bhil-samaj-backup.json')}
+function exportPeopleCsv(){let rows=[['નામ','ગામ','મોબાઇલ','પરિવાર','ઉંમર','સભ્ય નંબર'],...db.people.map(p=>[p.name,p.village,p.phone,p.family,p.age,p.no])];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'samaj-vyakti-yadi.csv')}
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.people||!x.fund)throw 0;if(confirm('હાલનો ડેટા બેકઅપથી બદલવો છે?')){db={...db,...x};persist();alert('બેકઅપ સફળતાપૂર્વક પાછો આવ્યો.')}}catch(_){alert('આ બેકઅપ ફાઇલ યોગ્ય નથી.')}};r.readAsText(f);e.target.value=''}
+function renderAll(){renderStats();renderPeople();renderVillages();renderCommittee();renderFund();renderCremation()}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden')}));
+$('fDate').value=new Date().toISOString().slice(0,10);renderAll();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{})); }
+</script>
+</body></html>

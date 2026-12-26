@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bhil Samaj Digital Register</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#1565c0">
+</head>
+<body>
+<h1>ભીલ સમાજ ડિજિટલ રજીસ્ટર</h1>
+<p>સમાજ વ્યવસ્થાપન એપમાં આપનું સ્વાગત છે.</p>
+<script>
+if ("serviceWorker" in navigator) {
+navigator.serviceWorker.register("./service-worker.js");
+}
+</script>
+</body>
+</html>
